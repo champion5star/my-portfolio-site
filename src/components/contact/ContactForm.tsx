@@ -23,6 +23,7 @@ export default function ContactForm() {
       <input type="hidden" name="_subject" value="New message from Ronnie’s portfolio" />
       <input type="hidden" name="_template" value="table" />
       <input type="hidden" name="_next" value={siteUrl} />
+      <input type="hidden" name="_url" value={siteUrl} />
       <div className="form-honeypot" aria-hidden="true">
         <label htmlFor="contact-website">Leave this field empty</label>
         <input id="contact-website" name="_honey" type="text" tabIndex={-1} autoComplete="off" />
