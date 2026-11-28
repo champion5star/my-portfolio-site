@@ -137,7 +137,7 @@ export default function ContactForm() {
       </div>
       <p className="form-result" role="status" aria-live="polite">
         {submitting && 'Sending your message…'}
-        {result === 'success' && 'Thanks! Your message was sent. Ronnie will reply to your email.'}
+        {result === 'success' && 'Thank you! Looking forward to seeing you soon.'}
       </p>
       {result === 'error' && (
         <p className="form-result form-result-error" role="alert">

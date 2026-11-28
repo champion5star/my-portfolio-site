@@ -82,7 +82,9 @@ describe('contact form', () => {
     });
     resolve({ ok: true, json: async () => ({ success: true }) });
     await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent('Your message was sent'),
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Thank you! Looking forward to seeing you soon.',
+      ),
     );
     expect(screen.getByRole('textbox', { name: /Your message/ })).toHaveValue('');
     expect(screen.getByRole('button', { name: 'Send message' })).toBeEnabled();
@@ -118,7 +120,9 @@ describe('contact form', () => {
     fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ success: true }) });
     fireEvent.submit(screen.getByRole('form'));
     await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent('Your message was sent'),
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Thank you! Looking forward to seeing you soon.',
+      ),
     );
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
