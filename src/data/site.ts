@@ -1,4 +1,5 @@
 export const email = 'ronygal78412@gmail.com';
+export const siteUrl = 'https://champion5star.github.io/my-portfolio-site';
 export const github = 'https://github.com/champion5star';
 export const linkedin = 'https://www.linkedin.com/in/ronnie-s-galindo-314733234';
 
