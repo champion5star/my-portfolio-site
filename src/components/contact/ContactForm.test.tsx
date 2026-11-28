@@ -51,6 +51,7 @@ describe('contact form', () => {
       subject: 'Collaboration',
       message: 'Let’s discuss a new engineering project.',
       _honey: '',
+      _next: 'https://champion5star.github.io/my-portfolio-site',
     });
     await user.click(screen.getByRole('button', { name: 'Send message' }));
     expect(screen.getByRole('button', { name: 'Opening delivery…' })).toBeDisabled();

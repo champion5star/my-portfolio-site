@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Send } from 'lucide-react';
-import { email } from '../../data/site';
+import { email, siteUrl } from '../../data/site';
 
 export default function ContactForm() {
   const [submitting, setSubmitting] = useState(false);
@@ -22,6 +22,7 @@ export default function ContactForm() {
     >
       <input type="hidden" name="_subject" value="New message from Ronnie’s portfolio" />
       <input type="hidden" name="_template" value="table" />
+      <input type="hidden" name="_next" value={siteUrl} />
       <div className="form-honeypot" aria-hidden="true">
         <label htmlFor="contact-website">Leave this field empty</label>
         <input id="contact-website" name="_honey" type="text" tabIndex={-1} autoComplete="off" />
@@ -93,7 +94,7 @@ export default function ContactForm() {
           <a href="https://formsubmit.co/" target="_blank" rel="noreferrer">
             FormSubmit
           </a>
-          . You’ll complete a spam check and see confirmation on their site.
+          . You’ll complete a spam check, then return to the home page after delivery.
         </p>
       </div>
       <p className="sr-only" role="status">
