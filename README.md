@@ -46,7 +46,18 @@ npm run build
 npm run preview
 ```
 
-Clear those two variables before a normal root-path build. GitHub Pages serves the built static files; the Docker image is for hosting elsewhere. The FormSubmit contact form works independently of the host; submit once from the new live domain and complete any activation requested by FormSubmit.
+Clear those two variables before a normal root-path build. GitHub Pages serves the built static files; the Docker image is for hosting elsewhere. The Web3Forms contact form works independently of the host. Configure its public access key before deploying (see Contact form setup below).
+
+## Contact form setup
+
+1. Create a Web3Forms access key at https://web3forms.com/#start using `ronygal78412@gmail.com` as the receiving inbox. Follow the provider’s email verification instructions.
+2. For local development, copy `.env.example` to `.env.local` and set `VITE_WEB3FORMS_ACCESS_KEY` to that key. Restart Vite after changing it.
+3. For GitHub Pages, open the repository’s **Settings → Secrets and variables → Actions → Variables** and add `VITE_WEB3FORMS_ACCESS_KEY` as a repository variable. The workflow includes it in the build. Re-run deployment from `main` after setting or changing it.
+4. Submit a real test from the deployed site and confirm the notification reaches your inbox. Automated tests check API behavior with mocks and cannot prove inbox delivery.
+
+This is a public form access key designed for browser use, not a Gmail password or secret API credential. Do not put Gmail passwords, OAuth tokens, or private credentials in Vite variables. Without a key, the form makes no request and reports that sending is unavailable. Use Web3Forms domain restrictions if available for your plan, and retain the hidden bot-check field.
+
+For a standalone production build, set `VITE_WEB3FORMS_ACCESS_KEY` in the build environment. For Docker, pass `--build-arg VITE_WEB3FORMS_ACCESS_KEY=YOUR_PUBLIC_FORM_KEY` to `docker build`.
 
 ## Automated tests and CI/CD
 
@@ -61,7 +72,7 @@ npm run test:ci         # Run coverage checks and both routing modes
 npm run typecheck      # Check TypeScript, including test files
 ```
 
-The tests cover all page routes and project detail routes, missing-page recovery, navigation state, skip navigation, category and text filtering, reset behavior, contact-form validation and submission state, visitor return from the delivery provider, direct route loading, and resume paths. Native form navigation is intercepted by the tests: no messages are sent to FormSubmit or email recipients. Inbox delivery and CAPTCHA completion require a separate manual check after activation.
+The tests cover all page routes and project detail routes, missing-page recovery, navigation state, skip navigation, category and text filtering, reset behavior, contact-form validation and submission state, contact API success, failure, retry, and duplicate-submit protection, direct route loading, and resume paths. Contact API calls are mocked in tests: no messages are sent to Web3Forms or email recipients. Inbox delivery requires a separate manual check with a configured access key.
 
 CI checks formatting, TypeScript, both test modes, coverage thresholds, and production builds for both hosting modes. The coverage report is available as a `coverage-report` artifact for 14 days, and locally at `coverage/index.html`. Minimum coverage is 80% for lines and statements and 75% for functions and branches; falling below a threshold fails CI.
 
@@ -80,7 +91,7 @@ The deployment jobs depend on passing quality checks. They discover the configur
 - CSS entry point: `src/styles/index.css` (imports the focused stylesheets in cascade order)
 - Downloadable resume: `public/ronnie-galindo-resume.pdf`
 
-Project artwork is illustrative, generated directly in CSS. No repository screenshots or fabricated product demos are used. The contact form posts to FormSubmit, which delivers submissions to the configured recipient. Visitors complete the provider’s spam check and see delivery confirmation there. The recipient must activate the form once using the confirmation email triggered by the first submission. There are no email API credentials in the frontend. Header and footer contact actions route to this form. Google Fonts are optional and have local font fallbacks.
+Project artwork is illustrative, generated directly in CSS. No repository screenshots or fabricated product demos are used. The contact form sends messages through Web3Forms and stays on the contact page. It shows success only after the API accepts the submission and preserves the message on errors. The recipient is configured by the Web3Forms access key, not by the email constant in the source. Header and footer contact actions route to this form. Google Fonts are optional and have local font fallbacks.
 
 ## Source structure
 

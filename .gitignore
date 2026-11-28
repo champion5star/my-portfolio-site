@@ -7,3 +7,5 @@ outputs/
 resume-source.pdf
 *.tsbuildinfo
 coverage/
+.env.local
+.env.*.local
