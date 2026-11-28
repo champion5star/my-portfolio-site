@@ -5,3 +5,5 @@ dist
 *.tar.gz
 tmp
 coverage
+.env.local
+.env.*.local

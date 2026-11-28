@@ -1,32 +1,65 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import { Send } from 'lucide-react';
-import { email, siteUrl } from '../../data/site';
 
 export default function ContactForm() {
   const [submitting, setSubmitting] = useState(false);
 
-  // Reset the button when visitors return from the delivery provider via Back.
-  useEffect(() => {
-    const reset = () => setSubmitting(false);
-    window.addEventListener('pageshow', reset);
-    return () => window.removeEventListener('pageshow', reset);
-  }, []);
+  const [result, setResult] = useState<'idle' | 'success' | 'error'>('idle');
+  const inFlight = useRef(false);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (inFlight.current) return;
+    const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim();
+    if (!accessKey) {
+      setResult('error');
+      return;
+    }
+    const form = event.currentTarget;
+    const payload = Object.fromEntries(new FormData(form));
+    inFlight.current = true;
+    setSubmitting(true);
+    setResult('idle');
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          ...payload,
+          access_key: accessKey,
+          from_name: 'Ronnie’s portfolio',
+        }),
+        signal: AbortSignal.timeout(20000),
+      });
+      const data = await response.json();
+      if (!response.ok || data.success !== true) throw new Error('Delivery failed');
+      form.reset();
+      setResult('success');
+    } catch {
+      setResult('error');
+    } finally {
+      inFlight.current = false;
+      setSubmitting(false);
+    }
+  }
 
   return (
     <form
       className="contact-form"
-      action={`https://formsubmit.co/${email}`}
       method="POST"
-      onSubmit={() => setSubmitting(true)}
+      onSubmit={onSubmit}
       aria-label="Send Ronnie a message"
     >
-      <input type="hidden" name="_subject" value="New message from Ronnie’s portfolio" />
-      <input type="hidden" name="_template" value="table" />
-      <input type="hidden" name="_next" value={siteUrl} />
-      <input type="hidden" name="_url" value={siteUrl} />
-      <div className="form-honeypot" aria-hidden="true">
+      <div className="form-honeypot" aria-hidden="true" style={{ display: 'none' }}>
         <label htmlFor="contact-website">Leave this field empty</label>
-        <input id="contact-website" name="_honey" type="text" tabIndex={-1} autoComplete="off" />
+        <input
+          id="contact-website"
+          name="botcheck"
+          type="checkbox"
+          tabIndex={-1}
+          autoComplete="off"
+        />
       </div>
 
       <div className="form-row">
@@ -36,6 +69,7 @@ export default function ContactForm() {
           </label>
           <input
             id="contact-name"
+            disabled={submitting}
             name="name"
             autoComplete="name"
             placeholder="How should I call you?"
@@ -49,6 +83,7 @@ export default function ContactForm() {
           </label>
           <input
             id="contact-email"
+            disabled={submitting}
             name="email"
             type="email"
             autoComplete="email"
@@ -65,6 +100,7 @@ export default function ContactForm() {
         </label>
         <input
           id="contact-subject"
+          disabled={submitting}
           name="subject"
           placeholder="What would you like to talk about?"
           required
@@ -77,6 +113,7 @@ export default function ContactForm() {
         </label>
         <textarea
           id="contact-message"
+          disabled={submitting}
           name="message"
           placeholder="Tell me a little about your idea, project, or opportunity…"
           rows={6}
@@ -88,19 +125,25 @@ export default function ContactForm() {
 
       <div className="form-submit-row">
         <button className="button primary" type="submit" disabled={submitting}>
-          {submitting ? 'Opening delivery…' : 'Send message'} <Send size={17} />
+          {submitting ? 'Sending…' : 'Send message'} <Send size={17} />
         </button>
         <p className="form-note">
-          Your message is sent to Ronnie through{' '}
-          <a href="https://formsubmit.co/" target="_blank" rel="noreferrer">
-            FormSubmit
+          Your message is sent privately to Ronnie through{' '}
+          <a href="https://web3forms.com/" target="_blank" rel="noreferrer">
+            Web3Forms
           </a>
-          . You’ll complete a spam check, then return to the home page after delivery.
+          .
         </p>
       </div>
-      <p className="sr-only" role="status">
-        {submitting ? 'Opening FormSubmit to complete message delivery.' : ''}
+      <p className="form-result" role="status" aria-live="polite">
+        {submitting && 'Sending your message…'}
+        {result === 'success' && 'Thanks! Your message was sent. Ronnie will reply to your email.'}
       </p>
+      {result === 'error' && (
+        <p className="form-result form-result-error" role="alert">
+          We couldn’t send your message. Your text is saved here; please try again later.
+        </p>
+      )}
     </form>
   );
 }
